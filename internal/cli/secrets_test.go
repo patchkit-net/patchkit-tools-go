@@ -36,12 +36,17 @@ func chdir(t *testing.T, dir string) {
 // runPkt executes the CLI in-process and returns everything it printed.
 func runPkt(t *testing.T, apiURL string, args ...string) string {
 	t.Helper()
+	return runPktForApp(t, apiURL, testAppSecret, args...)
+}
+
+func runPktForApp(t *testing.T, apiURL, appSecret string, args ...string) string {
+	t.Helper()
 
 	chdir(t, t.TempDir())
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("PATCHKIT_API_KEY", testAPIKey)
 	t.Setenv("PATCHKIT_API_URL", apiURL)
-	t.Setenv("PATCHKIT_APP", testAppSecret)
+	t.Setenv("PATCHKIT_APP", appSecret)
 	viper.Reset()
 	t.Cleanup(viper.Reset)
 
@@ -133,6 +138,24 @@ func TestAPIErrorsDoNotPrintSecrets(t *testing.T) {
 			}
 			assertNoSecrets(t, printed)
 		})
+	}
+}
+
+func TestBuildSignaturesDebugDoesNotPrintAppSecret(t *testing.T) {
+	// Used only here, so that no other test has registered it.
+	const secret = "signaturessecret0123456789"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+		io.WriteString(w, `{"message":"no access to `+secret+`"}`)
+	}))
+	defer server.Close()
+
+	printed := runPktForApp(t, server.URL, secret, "build", "signatures", "--version", "1", "--output", "out", "--debug")
+	if !strings.Contains(printed, "no access to") {
+		t.Fatalf("expected the API response in debug output, got:\n%s", printed)
+	}
+	if strings.Contains(printed, secret) {
+		t.Errorf("output contains the app secret:\n%s", printed)
 	}
 }
 

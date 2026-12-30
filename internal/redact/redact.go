@@ -25,7 +25,7 @@ var (
 // The first group is kept, the rest is replaced.
 var patterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)([?&]|\\u0026)((?:api_key|token|signature|policy|key-pair-id|x-amz-(?:signature|credential|security-token))=)[^&\s"\\]+`),
-	regexp.MustCompile(`(/apps/)()[^/?\s"\\)]+`),
+	regexp.MustCompile(`(/\d+/apps/)()[^/?\s"\\)]+`),
 	regexp.MustCompile(`("(?:[a-z_]*secret|api_key|key)"\s*:\s*")()[^"]+`),
 }
 

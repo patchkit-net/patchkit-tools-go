@@ -13,6 +13,7 @@ func TestString_patterns(t *testing.T) {
 			`{"url":"https://s3/k?a=1\u0026X-Amz-Signature=[hidden]"}`},
 		{"json secrets", `{"secret": "abc","parent_group":{"secret":"def"},"key":"ghi"}`,
 			`{"secret": "[hidden]","parent_group":{"secret":"[hidden]"},"key":"[hidden]"}`},
+		{"local path with apps", "cannot access file /srv/apps/MyGame/build.zip", "cannot access file /srv/apps/MyGame/build.zip"},
 		{"ordinary text", "Uploading files to version v3 (12 MB)", "Uploading files to version v3 (12 MB)"},
 	}
 	for _, tt := range tests {
