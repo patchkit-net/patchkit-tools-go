@@ -30,12 +30,11 @@ func (c *Client) GenChunkURL(ctx context.Context, uploadID string, contentRange 
 
 	// We need to do a POST with headers, so build it manually
 	var chunkURL ChunkURL
-	fullURL := c.buildURL(path)
 
 	// Use doRequest directly since we need custom headers on POST
 	err := c.doWithRetry(ctx, "POST", path, headers, params, &chunkURL)
 	if err != nil {
-		return nil, fmt.Errorf("failed to generate chunk URL (upload: %s, url: %s): %w", uploadID, fullURL, err)
+		return nil, fmt.Errorf("failed to generate chunk URL (upload: %s): %w", uploadID, err)
 	}
 	return &chunkURL, nil
 }

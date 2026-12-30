@@ -14,6 +14,7 @@ import (
 	"github.com/patchkit-net/patchkit-tools-go/internal/diff"
 	"github.com/patchkit-net/patchkit-tools-go/internal/native"
 	"github.com/patchkit-net/patchkit-tools-go/internal/pack1"
+	"github.com/patchkit-net/patchkit-tools-go/internal/redact"
 )
 
 func newBuildCmd() *cobra.Command {
@@ -233,6 +234,7 @@ func newBuildSignaturesCmd() *cobra.Command {
 			if appSecret == "" {
 				return fmt.Errorf("--app or PATCHKIT_APP is required")
 			}
+			redact.Register(appSecret)
 
 			versionID, _ := cmd.Flags().GetInt("version")
 			output, _ := cmd.Flags().GetString("output")

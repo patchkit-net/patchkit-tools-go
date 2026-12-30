@@ -11,6 +11,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/patchkit-net/patchkit-tools-go/internal/redact"
 )
 
 const (
@@ -49,6 +51,7 @@ func (c *Client) retryPause() time.Duration {
 
 // NewClient creates a new API client.
 func NewClient(baseURL, apiKey string) *Client {
+	redact.Register(apiKey)
 	return &Client{
 		BaseURL: strings.TrimRight(baseURL, "/"),
 		APIKey:  apiKey,
@@ -60,7 +63,7 @@ func NewClient(baseURL, apiKey string) *Client {
 
 func (c *Client) debugf(format string, args ...interface{}) {
 	if c.Debug && c.DebugLog != nil {
-		c.DebugLog(fmt.Sprintf(format, args...))
+		c.DebugLog(redact.String(fmt.Sprintf(format, args...)))
 	}
 }
 
@@ -367,7 +370,7 @@ func (c *Client) doRequestMulti(ctx context.Context, method string, path string,
 
 	if result != nil && len(respBody) > 0 {
 		if err := json.Unmarshal(respBody, result); err != nil {
-			return fmt.Errorf("failed to decode response: %w (body: %s)", err, string(respBody))
+			return fmt.Errorf("failed to decode response: %w (body: %s)", err, redact.String(string(respBody)))
 		}
 	}
 
@@ -382,7 +385,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, headers map
 
 	if result != nil && len(rawBody) > 0 {
 		if err := json.Unmarshal(rawBody, result); err != nil {
-			return fmt.Errorf("failed to decode response: %w (body: %s)", err, string(rawBody))
+			return fmt.Errorf("failed to decode response: %w (body: %s)", err, redact.String(string(rawBody)))
 		}
 	}
 

@@ -65,7 +65,7 @@ func Acquire(ctx context.Context, client *api.Client, resource string, timeout t
 		}
 
 		if statusFn != nil {
-			statusFn(fmt.Sprintf("Waiting for lock on %s (queue position: %d)", resource, lock.QueuePosition))
+			statusFn(fmt.Sprintf("Waiting for lock (queue position: %d)", lock.QueuePosition))
 		}
 
 		select {
@@ -197,11 +197,12 @@ func acquireWithRetry(ctx context.Context, client *api.Client, resource, owner s
 }
 
 // LockTimeoutError is returned when lock acquisition times out.
+// Resource is an app secret, so the message leaves it out.
 type LockTimeoutError struct {
 	Resource string
 	Timeout  time.Duration
 }
 
 func (e *LockTimeoutError) Error() string {
-	return fmt.Sprintf("timeout waiting for lock on %s after %v", e.Resource, e.Timeout)
+	return fmt.Sprintf("timeout waiting for lock after %v", e.Timeout)
 }
