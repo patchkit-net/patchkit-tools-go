@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -139,8 +140,33 @@ func TestRelease_stopsRefresh(t *testing.T) {
 
 func TestLockTimeoutError(t *testing.T) {
 	err := &LockTimeoutError{Resource: "myapp", Timeout: 30 * time.Minute}
-	want := "timeout waiting for lock on myapp after 30m0s"
+	want := "timeout waiting for lock after 30m0s"
 	if err.Error() != want {
 		t.Errorf("Error() = %q, want %q", err.Error(), want)
+	}
+}
+
+func TestAcquire_messagesDoNotContainResource(t *testing.T) {
+	origPoll := PollInterval
+	PollInterval = 10 * time.Millisecond
+	defer func() { PollInterval = origPoll }()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(api.GlobalLock{Status: "deny", QueuePosition: 5})
+	}))
+	defer server.Close()
+
+	const appSecret = "appsecret0123456789abcdef"
+	var messages []string
+	_, err := Acquire(context.Background(), api.NewClient(server.URL, "testkey"), appSecret, 50*time.Millisecond, func(msg string) {
+		messages = append(messages, msg)
+	})
+	if err == nil || len(messages) == 0 {
+		t.Fatalf("expected waiting messages and a timeout, got %v, %v", messages, err)
+	}
+	for _, text := range append(messages, err.Error()) {
+		if strings.Contains(text, appSecret) {
+			t.Errorf("message contains the app secret: %s", text)
+		}
 	}
 }

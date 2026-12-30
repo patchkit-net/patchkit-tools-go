@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/patchkit-net/patchkit-tools-go/internal/exitcode"
+	"github.com/patchkit-net/patchkit-tools-go/internal/redact"
 )
 
 // APIError represents an error response from the PatchKit API.
@@ -17,9 +18,9 @@ type APIError struct {
 
 func (e *APIError) Error() string {
 	if e.Message != "" {
-		return fmt.Sprintf("API error %d: %s", e.StatusCode, e.Message)
+		return redact.String(fmt.Sprintf("API error %d: %s", e.StatusCode, e.Message))
 	}
-	return fmt.Sprintf("API error %d: %s (url: %s)", e.StatusCode, e.Status, e.URL)
+	return redact.String(fmt.Sprintf("API error %d: %s (url: %s)", e.StatusCode, e.Status, e.URL))
 }
 
 func (e *APIError) ExitCode() int {
@@ -46,7 +47,7 @@ type NetworkError struct {
 }
 
 func (e *NetworkError) Error() string {
-	return fmt.Sprintf("network error (attempt %d/%d): %s (url: %s)", e.Attempt, e.MaxTry, e.Err, e.URL)
+	return redact.String(fmt.Sprintf("network error (attempt %d/%d): %s (url: %s)", e.Attempt, e.MaxTry, e.Err, e.URL))
 }
 
 func (e *NetworkError) Unwrap() error {

@@ -5,6 +5,7 @@ import (
 
 	"github.com/patchkit-net/patchkit-tools-go/internal/config"
 	"github.com/patchkit-net/patchkit-tools-go/internal/exitcode"
+	"github.com/patchkit-net/patchkit-tools-go/internal/redact"
 	"github.com/patchkit-net/patchkit-tools-go/internal/workflow"
 )
 
@@ -156,6 +157,7 @@ func newChannelLinkCmd() *cobra.Command {
 			}
 
 			groupApp, _ := cmd.Flags().GetString("group-app")
+			redact.Register(groupApp)
 			if groupApp == "" {
 				ac.out.Error(errorf("--group-app is required"), "")
 				return exitError(exitcode.InvalidArguments)

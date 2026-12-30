@@ -21,7 +21,7 @@ func TestAPIError_Error(t *testing.T) {
 		{
 			name: "without message",
 			err:  &APIError{StatusCode: 500, Status: "Internal Server Error", URL: "https://api.patchkit.net/1/apps/abc"},
-			want: "API error 500: Internal Server Error (url: https://api.patchkit.net/1/apps/abc)",
+			want: "API error 500: Internal Server Error (url: https://api.patchkit.net/1/apps/[hidden])",
 		},
 	}
 	for _, tt := range tests {

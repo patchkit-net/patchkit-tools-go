@@ -52,6 +52,10 @@ type Outputter interface {
 
 // New creates an Outputter based on the given mode.
 func New(mode Mode, quiet bool, progressEvents bool) Outputter {
+	return redactingOutput{newOutputter(mode, quiet, progressEvents)}
+}
+
+func newOutputter(mode Mode, quiet bool, progressEvents bool) Outputter {
 	switch mode {
 	case ModeJSON:
 		return NewJSONOutput(progressEvents)

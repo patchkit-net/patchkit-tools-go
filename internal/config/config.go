@@ -160,13 +160,17 @@ func (c *Config) RequireApp() error {
 }
 
 func (c *Config) MaskedAPIKey() string {
-	if c.APIKey == "" {
+	return maskSecret(c.APIKey)
+}
+
+func maskSecret(secret string) string {
+	if secret == "" {
 		return ""
 	}
-	if len(c.APIKey) <= 8 {
+	if len(secret) <= 8 {
 		return "***"
 	}
-	return c.APIKey[:4] + "..." + c.APIKey[len(c.APIKey)-4:]
+	return secret[:4] + "..." + secret[len(secret)-4:]
 }
 
 func (c *Config) GetResolvedValues() map[string]ConfigValue {
@@ -181,7 +185,7 @@ func (c *Config) GetResolvedValues() map[string]ConfigValue {
 		Source: resolveSource("api_url"),
 	}
 	values["app"] = ConfigValue{
-		Value:  c.App,
+		Value:  maskSecret(c.App),
 		Source: resolveSource("app"),
 	}
 	values["debug"] = ConfigValue{

@@ -11,6 +11,7 @@ import (
 	"github.com/patchkit-net/patchkit-tools-go/internal/config"
 	"github.com/patchkit-net/patchkit-tools-go/internal/exitcode"
 	"github.com/patchkit-net/patchkit-tools-go/internal/output"
+	"github.com/patchkit-net/patchkit-tools-go/internal/redact"
 	"github.com/spf13/cobra"
 )
 
@@ -147,6 +148,7 @@ func requireApp(cmd *cobra.Command, cfg *config.Config) (string, error) {
 	if app == "" {
 		app = cfg.App
 	}
+	redact.Register(app)
 	if app == "" {
 		return "", fmt.Errorf("application secret is required. Set PATCHKIT_APP or use --app")
 	}

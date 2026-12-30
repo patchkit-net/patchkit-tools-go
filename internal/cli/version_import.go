@@ -6,6 +6,7 @@ import (
 	"github.com/patchkit-net/patchkit-tools-go/internal/config"
 	"github.com/patchkit-net/patchkit-tools-go/internal/exitcode"
 	"github.com/patchkit-net/patchkit-tools-go/internal/lock"
+	"github.com/patchkit-net/patchkit-tools-go/internal/redact"
 )
 
 func newVersionImportCmd() *cobra.Command {
@@ -31,6 +32,7 @@ func newVersionImportCmd() *cobra.Command {
 			}
 
 			fromApp, _ := cmd.Flags().GetString("from-app")
+			redact.Register(fromApp)
 			fromVersion, _ := cmd.Flags().GetInt("from-version")
 			label, _ := cmd.Flags().GetString("label")
 			copyLabel, _ := cmd.Flags().GetBool("copy-label")
@@ -80,7 +82,7 @@ func newVersionImportCmd() *cobra.Command {
 			}
 
 			if ac.cfg.DryRun {
-				ac.out.Infof("[Dry run] Would import version from %s v%d to %s", fromApp, fromVersion, appSecret)
+				ac.out.Infof("[Dry run] Would import version v%d from the source app", fromVersion)
 				return nil
 			}
 

@@ -37,7 +37,7 @@ func newVersionCreateCmd() *cobra.Command {
 			}
 
 			if ac.cfg.DryRun {
-				ac.out.Infof("[Dry run] Would create draft version with label %q for app %s", label, appSecret)
+				ac.out.Infof("[Dry run] Would create draft version with label %q", label)
 				return nil
 			}
 
